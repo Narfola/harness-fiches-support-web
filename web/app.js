@@ -51,10 +51,19 @@ function suivreEvenement(tour, evenement) {
 		case "appel": {
 			const messageAssistant = tour.querySelector(".message-assistant");
 			const reponseElement = tour.querySelector(".reponse");
-			const outilElement = document.createElement("div");
+			const outilElement = document.createElement("details");
 			outilElement.className = "outil";
 			outilElement.setAttribute("data-id", evenement.id);
-			outilElement.textContent = `${evenement.outil} : En cours`;
+
+			const summary = document.createElement("summary");
+			summary.textContent = `${evenement.outil} : En cours`;
+			outilElement.appendChild(summary);
+
+			const detailsContent = document.createElement("div");
+			detailsContent.className = "details-content";
+			detailsContent.textContent = `Arguments : ${JSON.stringify(evenement.arguments)}`;
+			outilElement.appendChild(detailsContent);
+
 			if (reponseElement) {
 				messageAssistant.insertBefore(outilElement, reponseElement);
 			} else {
@@ -65,10 +74,18 @@ function suivreEvenement(tour, evenement) {
 		case "resultat": {
 			const outilExistante = tour.querySelector(`[data-id="${evenement.id}"]`);
 			if (outilExistante) {
-				if (evenement.statut === "execute") {
-					outilExistante.textContent = `${evenement.outil} : Exécuté`;
-				} else {
-					outilExistante.textContent = `${evenement.outil} : Refusé (${evenement.resultat})`;
+				const summary = outilExistante.querySelector("summary");
+				if (summary) {
+					if (evenement.statut === "execute") {
+						summary.textContent = `${evenement.outil} : Exécuté`;
+					} else {
+						summary.textContent = `${evenement.outil} : Refusé (${evenement.resultat})`;
+					}
+				}
+
+				const detailsContent = outilExistante.querySelector(".details-content");
+				if (detailsContent) {
+					detailsContent.textContent = `Résultat : ${evenement.resultat}`;
 				}
 			}
 			break;
