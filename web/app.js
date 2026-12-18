@@ -1,3 +1,6 @@
+import DOMPurify from "dompurify";
+import { marked } from "marked";
+
 import { listerFiches, ouvrirConversation, poserQuestion } from "./api.js";
 import {
 	envoyerAvecEntree,
@@ -61,7 +64,7 @@ function suivreEvenement(tour, evenement) {
 
 			const detailsContent = document.createElement("div");
 			detailsContent.className = "details-content";
-			detailsContent.textContent = `Arguments : ${JSON.stringify(evenement.arguments)}`;
+			detailsContent.innerHTML = `<pre>Arguments : ${JSON.stringify(evenement.arguments)}</pre>`;
 			outilElement.appendChild(detailsContent);
 
 			if (reponseElement) {
@@ -85,7 +88,13 @@ function suivreEvenement(tour, evenement) {
 
 				const detailsContent = outilExistante.querySelector(".details-content");
 				if (detailsContent) {
-					detailsContent.textContent = `Résultat : ${evenement.resultat}`;
+					const html = DOMPurify.sanitize(marked.parse(evenement.resultat), {
+						FORBID_TAGS: ["img"],
+					});
+					detailsContent.insertAdjacentHTML(
+						"beforeend",
+						`<div><strong>Résultat :</strong>${html}</div>`,
+					);
 				}
 			}
 			break;
